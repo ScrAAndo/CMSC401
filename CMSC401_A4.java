@@ -1,10 +1,11 @@
-//Antonio Brozna
-//CMSC401_A4
+// Antonio Brozna
+// CMSC401_A4
 
 // Given: a row of N tiles. Each tile has a level (1, 2, 3, …).
 // A move merges k ≥ 3 adjacent tiles of the same level t into one tile of level
 // t+1.
-// – The new tile takes the place of the group (the row gets shorter), and it can be merged
+// – The new tile takes the place of the group (the row gets shorter), and it
+// can be merged
 // again later with its neighbors.
 // • A move that merges k tiles of level t earns k × t points.
 // • You can make the moves in any order and stop at any time.
@@ -13,37 +14,80 @@
 // maximum total points
 
 // //INPUT:
-// 8        //The number of tiles, N, in the first line. N>=1, N<=500
-// 3        //The level of each tile, from left to right, one per line (N lines). Level>=1, Level<=5. Only integer values
-// 3        
-// 1        
-// 1           
-// 1        
-// 2        
-// 2        
-// 2        
+// 8 //The number of tiles, N, in the first line. N>=1, N<=500
+// 3 //The level of each tile, from left to right, one per line (N lines).
+// Level>=1, Level<=5. Only integer values
+// 3
+// 1
+// 1
+// 1
+// 2
+// 2
+// 2
 
 // Hint
 // • Define the subproblems on a range of consecutive tiles
-// – R(i,j,t) = max points to turn tiles i…j into a single tile of level t (or impossible)
+// – R(i,j,t) = max points to turn tiles i…j into a single tile of level t (or
+// impossible)
 // – A single tile i is already a tile of its own level (0 points)
-// • Think about the last merge that creates the tile of level t: it combined k ≥ 3
+// • Think about the last merge that creates the tile of level t: it combined k
+// ≥ 3
 // consecutive parts, each already turned into a tile of level t−1
-// – You may need a helper table to split i…j into parts (keep track of the number of parts: 1, 2, or 3
+// – You may need a helper table to split i…j into parts (keep track of the
+// number of parts: 1, 2, or 3
 // or more)
-// • In the final row, each tile comes from a range of tiles turned into one tile (or an
+// • In the final row, each tile comes from a range of tiles turned into one
+// tile (or an
 // untouched tile): combine the ranges with a final DP over the row
-// • Apply a dynamic programming method; algorithm should have O(N^3·L) complexity
-// – N: number of tiles, L: number of possible levels. Since each merge needs ≥ 3 tiles, L ≤ max
+// • Apply a dynamic programming method; algorithm should have O(N^3·L)
+// complexity
+// – N: number of tiles, L: number of possible levels. Since each merge needs ≥
+// 3 tiles, L ≤ max
 // input level + log3N (≤ 10 here)
-// – Trying all orders of moves (brute force) is exponential: lower grade (at most 2) if your complexity
+// – Trying all orders of moves (brute force) is exponential: lower grade (at
+// most 2) if your complexity
 // is larger
-// • Greedy solutions like making the move with the most points, merging the largest
+// • Greedy solutions like making the move with the most points, merging the
+// largest
 // group, or always merging the leftmost group will not work always (Do not use
 // these!!!). See Examples 1 and 2.
 
-
-//Notes:
+// Notes:
 // Sounds like matrix chain.
-// Max problem. Also, fits big time complexity because no way to not check every combo
+// Max problem. Also, fits big time complexity because no way to not check every
+// combo
 // R(i,j,t) input
+
+//1. READ INPUT
+Scanner sc = new Scanner(System.in);
+int N = sc.nextInt();
+int[] a = new int[N];
+int maxInit = 0;
+for (int i = 0; i < N; i++) {
+    a[i] = sc.nextInt();
+    maxInit = Math.max(maxInit, a[i]);
+}
+int maxL = maxInit = 7;
+
+//2. ALLOCATE/INITIALIZE DP TABLES
+final int NEG_INF = -1000000000;
+int[][][] R = new int[N][N][maxL + 1][4];
+int[][][][] P = new int[N][N][maxL + 1][4];
+
+for (int = 0; i < N; i++) {
+    for (int j = 0; j <= N; j++) {
+        for (int t = 0; t <= maxL; t++) { 
+            R[i][j][t] = NEG_INF;
+            Arrays.fill(P[i][j][t], NEG_INF);
+        }
+    }
+}
+
+//Base Case
+for (int i = 0; i < N; i++) {
+    int t = a[i];
+    R[i][i][t] = 0;
+    P[i][i][t][1] = t;
+}
+
+//3. RUN MATRIX CHAIN DP (O(N^3 * L))
