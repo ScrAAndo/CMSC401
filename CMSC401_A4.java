@@ -62,7 +62,7 @@
 import java.util.*;
 import java.io.*;
 
-public class Main {
+public class CMSC401_A4 {
     public static void main(String[] args){
 
 
@@ -75,15 +75,15 @@ for (int i = 0; i < N; i++) {
     a[i] = sc.nextInt();
     maxInit = Math.max(maxInit, a[i]);
 }
-int maxL = maxInit = 7;
+int maxL = maxInit + 7;
 
 //2. ALLOCATE/INITIALIZE DP TABLES
 final int NEG_INF = -1000000000;
-int[][][] R = new int[N][N][maxL + 1][4];
+int[][][] R = new int[N][N][maxL + 1];
 int[][][][] P = new int[N][N][maxL + 1][4];
 
-for (int = 0; i < N; i++) {
-    for (int j = 0; j <= N; j++) {
+for (int i = 0; i < N; i++) {
+    for (int j = 0; j < N; j++) {
         for (int t = 0; t <= maxL; t++) { 
             R[i][j][t] = NEG_INF;
             Arrays.fill(P[i][j][t], NEG_INF);
