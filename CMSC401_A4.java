@@ -58,6 +58,14 @@
 // combo
 // R(i,j,t) input
 
+
+import java.util.*;
+import java.io.*;
+
+public class Main {
+    public static void main(String[] args){
+
+
 //1. READ INPUT
 Scanner sc = new Scanner(System.in);
 int N = sc.nextInt();
@@ -91,3 +99,53 @@ for (int i = 0; i < N; i++) {
 }
 
 //3. RUN MATRIX CHAIN DP (O(N^3 * L))
+for (int len = 1; len <= N; len++) {
+    for (int i = 0; i + len - 1 < N; i++) {
+        int j = i + len - 1;
+
+        for (int t = 1; t <= maxL; t++) {
+            // 1. Merge 3+ tiles of level (t - 1) into one tile of level t
+            if (t >= 2 && P[i][j][t - 1][3] > NEG_INF / 2) {
+                R[i][j][t] = Math.max(R[i][j][t], P[i][j][t - 1][3]);
+            }
+
+            // 2. Initialize 1-part count with single tile cost + t
+            if (R[i][j][t] > NEG_INF / 2) {
+                P[i][j][t][1] = Math.max(P[i][j][t][1], R[i][j][t] + t);
+            }
+
+            // 3. Split [i..j] at m into (1 or 2+ parts) + (1 part)
+            for (int m = i; m < j; m++) {
+                if (P[m + 1][j][t][1] <= NEG_INF / 2) continue;
+                int right = P[m + 1][j][t][1];
+
+                if (P[i][m][t][1] > NEG_INF / 2) {
+                    P[i][j][t][2] = Math.max(P[i][j][t][2], P[i][m][t][1] + right);
+                }
+                int leftTwoOrMore = Math.max(P[i][m][t][2], P[i][m][t][3]);
+                if (leftTwoOrMore > NEG_INF / 2) {
+                    P[i][j][t][3] = Math.max(P[i][j][t][3], leftTwoOrMore + right);
+                }
+            }
+        }
+    }
+}
+
+//4. COMBINE SEGMENTS INTO FINAL 1D DP
+int[] dp = new int[N];
+for (int j = 0; j < N; j++) {
+    dp[j] = (j > 0) ? dp[j - 1] : 0; // leave tile j unmerged
+    for (int i = 0; i <= j; i++) {
+        int bestRange = NEG_INF;
+        for (int t = 1; t <= maxL; t++) {
+            bestRange = Math.max(bestRange, R[i][j][t]);
+        }
+        if (bestRange > NEG_INF / 2) {
+            int prev = (i > 0) ? dp[i - 1] : 0;
+            dp[j] = Math.max(dp[j], prev + bestRange);
+        }
+    }
+}
+System.out.println(dp[N - 1]);
+    }
+}
