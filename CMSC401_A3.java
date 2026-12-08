@@ -1,3 +1,4 @@
+//Antonio Brozna
 //Convoy road trip
 
 //Known:
@@ -129,7 +130,7 @@ public class CSMC401_A3 {
                 }
             }
         }
-        //3. solve with max-flow EDMUND -KARP INT0 FORD-FULKERSON
+        //3. solve with max-flow FORD-FULKERSON
         int maxFlow = 0;
         int[] parent = new int[N + 1];
 
